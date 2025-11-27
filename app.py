@@ -6,7 +6,6 @@ DATABASE = 'todo.db'
 app = Flask(__name__)
 app.secret_key = 'your-secret-key'
 
-# DB helpers
 def get_db():
     db = getattr(g, '_database', None)
     if db is None:
