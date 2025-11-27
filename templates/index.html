@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-3xl font-bold mb-4 text-center"> Todo List</h1>
+
+<!-- Progress bar -->
+<div class="w-full bg-gray-300 rounded-full mb-4">
+  <div id="progress-bar" data-progress="{{ progress }}" 
+       class="bg-blue-500 text-white text-xs font-bold py-1 text-center rounded-full">
+    {{ progress }}%
+  </div>
+</div>
+
+<!-- Script to set width dynamically -->
+<script type="text/javascript">
+  document.addEventListener("DOMContentLoaded", function() {
+    const bar = document.getElementById("progress-bar");
+    bar.style.width = Number(bar.dataset.progress) + "%";
+  });
+</script>
+
+<!-- Add Task Form -->
+<form action="{{ url_for('add') }}" method="POST" class="flex flex-col md:flex-row mb-6 gap-2 justify-center">
+  <input type="text" name="content" placeholder="Add new task" required
+         class="w-full md:w-1/3 px-4 py-2 border rounded shadow focus:ring-2 focus:ring-blue-400">
+  <select name="priority" class="px-4 py-2 border rounded">
+    <option>High</option>
+    <option selected>Medium</option>
+    <option>Low</option>
+  </select>
+  <input type="text" name="tag" placeholder="Tag (Work, Home, etc.)"
+         class="px-4 py-2 border rounded">
+  <input type="date" name="due_date" class="px-4 py-2 border rounded">
+  <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Add</button>
+</form>
+
+<!-- Filter -->
+<div class="flex justify-center gap-4 mb-4 flex-wrap">
+  <a href="{{ url_for('index') }}" class="text-blue-500 hover:underline">All</a>
+  <a href="{{ url_for('index', filter='pending') }}" class="text-yellow-500 hover:underline">Pending</a>
+  <a href="{{ url_for('index', filter='done') }}" class="text-green-500 hover:underline">Completed</a>
+</div>
+
+<!-- Task Cards -->
+<div class="space-y-4">
+  {% for task in tasks %}
+    <div class="bg-white p-4 rounded shadow flex justify-between items-center hover:shadow-lg transition">
+      <div class="flex items-center gap-3 flex-wrap">
+        <form action="{{ url_for('toggle', task_id=task['id']) }}" method="POST">
+          <button type="submit" class="w-5 h-5 border rounded {% if task['done'] %}bg-green-500{% endif %}"></button>
+        </form>
+        <div class="flex flex-col">
+          <span class="{% if task['done'] %}line-through text-gray-400{% endif %} font-semibold">{{ task['content'] }}</span>
+          <span class="text-xs text-gray-500">
+            {% if task['priority'] %}Priority: {{ task['priority'] }} {% endif %}
+            {% if task['tag'] %}| Tag: {{ task['tag'] }} {% endif %}
+            {% if task['due_date'] %}| Due: {{ task['due_date'] }}{% endif %}
+          </span>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <a href="{{ url_for('edit', task_id=task['id']) }}" class="text-blue-500 hover:underline">Edit</a>
+        <form action="{{ url_for('delete', task_id=task['id']) }}" method="POST" onsubmit="return confirm('Archive this task?');">
+          <button type="submit" class="text-red-500 hover:underline">Archive</button>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <p class="text-center text-gray-500">No tasks yet!</p>
+  {% endfor %}
+</div>
+
+{% endblock %}
